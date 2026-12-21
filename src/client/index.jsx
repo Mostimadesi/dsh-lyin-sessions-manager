@@ -80,14 +80,20 @@ const CSS = `
 /* 兼容 shim（2026-09-30 对 0.2.0-rc.2 实测）：当前 runtime 的设计令牌不再提供
    fill-elevated / fill-subtle / fill-secondary / label-inverted / state-warning-primary
    这几个 alias，缺位会让输入框、下拉框、卡片、徽标整体回退成透明。这里把它们重映射
-   到 runtime 现有 token（官方 Input/Pill 分别用 bg-layer-1 / bg-layer-2）。选择器用
-   :where(:root)（零特异性）：runtime 将来恢复官方定义时自动胜出，shim 只在缺位时兜底。
-   state-warning-primary 是旧名，现名为 state-warn-primary。 */
-:where(:root){--dsw-alias-fill-elevated:var(--dsw-alias-bg-layer-2);--dsw-alias-fill-subtle:var(--dsw-alias-bg-layer-1);--dsw-alias-fill-secondary:var(--dsw-alias-bg-layer-2);--dsw-alias-label-inverted:var(--dsw-alias-label-primary-foreground);--dsw-alias-state-warning-primary:var(--dsw-alias-state-warn-primary)}
+   到 runtime 现有 token（官方 Input/Pill 分别用 bg-layer-1 / bg-layer-2）。
+   2026-12-21 对 0.2.2 复核：DSH 的主题 token 现在定义在 body（theme 样式表的 body{…}
+   与 ThemePresenter 写进 body.style 的 inline 变量），:root 上并没有 --dsw-alias-bg-layer-*。
+   :where(:root) 的重映射在根上引用不到被映射变量，按「计算值无效」继承下去，等于全局失效
+   （卡片/输入框/badge 底色全透明）。选择器改为 :where(body)（零特异性，官方恢复定义时
+   仍自动胜出）。state-warning-primary 是旧名，现名 state-warn-primary；
+   stroke-border-default 已消失，退回 border-l2。 */
+:where(body){--dsw-alias-fill-elevated:var(--dsw-alias-bg-layer-2);--dsw-alias-fill-subtle:var(--dsw-alias-bg-layer-1);--dsw-alias-fill-secondary:var(--dsw-alias-bg-layer-2);--dsw-alias-label-inverted:var(--dsw-alias-label-primary-foreground);--dsw-alias-state-warning-primary:var(--dsw-alias-state-warn-primary);--dsw-alias-stroke-border-default:var(--dsw-alias-border-l2)}
 /* 原生 <select> 的弹出列表由 Chromium 按 color-scheme 绘制，不声明时暗色主题下
    仍是白底，叠加未适配的文字色导致不可读；跟随 DSH 的暗色主题标记切换。 */
 .archv{color-scheme:light}
 body[data-ds-dark-theme] .archv{color-scheme:dark}
+:root[data-dsmqa-ctl="light"] .archv{color-scheme:light}
+:root[data-dsmqa-ctl="dark"] .archv{color-scheme:dark}
 /* 兜底：原生弹层行的配色直接写在 option 上（Chromium 按 option 自身的
    background/color 绘制弹层），即使 color-scheme 判定被扩展或环境干扰，
    也不会出现白底配浅色文字的不可读组合。
@@ -98,7 +104,7 @@ body[data-ds-dark-theme] .archv{color-scheme:dark}
    auto（默认）= 按宿主主题自动配对；light / dark = 用户在【外观】里强制指定。
    这四个变量同时喂给 option、select、input，避免出现「白底浅字」这类错配。 */
 :root{--dsmqa-ctl-bg:#ffffff;--dsmqa-ctl-fg:#1b1b1b;--dsmqa-ctl-border:rgba(120,113,95,.32)}
-body[data-ds-dark-theme]:not([data-dsmqa-ctl]){--dsmqa-ctl-bg:#2b2b2e;--dsmqa-ctl-fg:#f1efe8;--dsmqa-ctl-border:rgba(127,127,127,.34)}
+:root:not([data-dsmqa-ctl]) body[data-ds-dark-theme]{--dsmqa-ctl-bg:#2b2b2e;--dsmqa-ctl-fg:#f1efe8;--dsmqa-ctl-border:rgba(127,127,127,.34)}
 :root[data-dsmqa-ctl="light"]{--dsmqa-ctl-bg:#ffffff;--dsmqa-ctl-fg:#1b1b1b;--dsmqa-ctl-border:rgba(120,113,95,.32)}
 :root[data-dsmqa-ctl="dark"]{--dsmqa-ctl-bg:#2b2b2e;--dsmqa-ctl-fg:#f1efe8;--dsmqa-ctl-border:rgba(127,127,127,.34)}
 .archv option{background:var(--dsmqa-ctl-bg);color:var(--dsmqa-ctl-fg)}
